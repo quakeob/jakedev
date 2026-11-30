@@ -1,10 +1,10 @@
 # Jake Davis
 
-> Salt Lake City, Utah photographer, filmmaker and software developer. Outdoor and lifestyle photography and vertical UGC video for brands, plus web apps, UI/UX design, workflow automation and AI agents.
+> Salt Lake City, Utah visual director, photographer and software developer. Visual direction, outdoor and lifestyle photography and vertical UGC video for brands, plus web apps, UI/UX design, workflow automation and AI agents.
 
-I build software and make photographs and films. The work covers web development, UI and UX design, automation, photography and filmmaking, and I like making things that work well and feel considered.
+I'm a visual director. I set the look and feel of the work, from the first frame to the finished interface, across photography, UI and UX design, and the software underneath. I like making things that work well and feel considered.
 
-My photo and video work has grown to around 4 million views a month. The places get noticed, but what I'm really working on is how they're captured: composition, pacing, and the balance between simplicity and detail, without letting it feel overdone.
+My visual work has grown to around 4 million views a month. The places get noticed, but what I'm really directing is how they're seen: composition, colour, light, and the balance between simplicity and detail, without letting it feel overdone.
 
 With software, I work closely with the people who'll use it. I learn the problem, map how the tools should connect, design the interface, then build and improve it around real feedback. For clients I stay close to the day-to-day work, so the software fits the process and not the other way round. Most of it is workflow automation, AI agents and web apps, built around clear flows and practical business needs.
 
