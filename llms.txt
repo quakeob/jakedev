@@ -41,6 +41,8 @@ Right now I'm building Forma Nova, a creative studio for websites, UX/UI and bra
 
 ## Photo stories
 
+- [Howl overnight](https://jakedev.org/work/howl-overnight/): Wasatch, Utah, October 2026. Shot on a Fujifilm X100V.
+- [Hot tent](https://jakedev.org/work/hot-tent/): West Desert, Utah, November 2026. Shot on a Fujifilm X100V.
 - [Ben Lomond](https://jakedev.org/work/ben-lomond/): Willard Basin, Utah, September 2026. Shot on a Fujifilm X100V.
 - [Cathedral Group](https://jakedev.org/work/tetons/): Grand Teton National Park, Wyoming, October 2025. Shot on a Fujifilm X100V.
 - [The tunnels](https://jakedev.org/work/tunnels/): West Desert, Utah, January 2026. Shot on a Fujifilm X100V.
