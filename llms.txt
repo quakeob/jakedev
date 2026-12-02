@@ -67,5 +67,6 @@ Right now I'm building Forma Nova, a creative studio for websites, UX/UI and bra
 - [WuakLock](https://jakedev.org/software/wuaklock/): A local Windows companion for Deadlock: player and team stats, a movable overlay, and match history recorded on your own PC.
 - [Forma Nova](https://jakedev.org/building/#forma-nova): A creative studio for websites, UX/UI and brand automation, built on its own generative web design engine. Studio open · taking projects.
 - [Pholio](https://jakedev.org/building/#pholio): An expressive portfolio and link-in-bio for creators. Your links, your work and your world, on one page that feels like you. In progress · not public yet.
+- [Plate](https://jakedev.org/building/#plate): Plate records your screen, your voice and the marks you draw, then turns one capture into a breakdown, a rating or a studio edit. Free and open source · Mac.
 - [Heatmap](https://jakedev.org/building/#heatmap): A habit tracker for iPhone. Every day you keep a small habit, your map gets warmer. iPhone app · coming soon.
 - [Groundtrace](https://jakedev.org/building/#groundtrace): Understand why AI recommends what it recommends. Research · private.
