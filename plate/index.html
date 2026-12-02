@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plate · Jake Davis</title>
+<meta name="description" content="Plate records your screen, your voice and the marks you draw, then turns one capture into a breakdown, a rating or a studio edit. Free and open source, for Apple silicon Macs.">
+<meta property="og:title" content="Plate · Jake Davis">
+<meta property="og:description" content="Show an agent the problem instead of describing it. Record the screen, talk, draw on it, and send the capture to Breakdown, Review or Studio.">
+<meta property="og:url" content="https://jakedev.org/plate/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://jakedev.org/plate/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f8f8f8">
+<link rel="preload" href="/fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>@font-face{font-family:Archivo;src:url(/fonts/Archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}</style>
+<style>
+  :root {
+    --bg: #f8f8f8; --fg: #141414; --dim: #6e6e6e; --line: #e2e2e2; --panel: #ffffff; --soft: #efefef;
+    --accent: #1800f8; --ink: #1800f8;
+    --gutter: clamp(16px, 3.2vw, 44px);
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #181818; --fg: #ececec; --dim: #8d8d8d; --line: #2c2c2c; --panel: #1f1f1f; --soft: #242424; --accent: #6a75ff; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #181818; --fg: #ececec; --dim: #8d8d8d; --line: #2c2c2c; --panel: #1f1f1f; --soft: #242424; --accent: #6a75ff; color-scheme: dark; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--fg); }
+  body { font-family: "Archivo", system-ui, sans-serif; font-stretch: 100%; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  ::selection { background: var(--fg); color: var(--bg); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap { width: min(1180px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+  code, kbd, pre { font-family: var(--mono); }
+
+  /* header */
+  header.top { display: flex; align-items: center; gap: 12px; padding: var(--gutter); font-size: 13px; }
+  .crumb { display: flex; align-items: baseline; gap: 8px; color: var(--dim); }
+  .crumb a { text-decoration: none; color: var(--dim); }
+  .crumb a:hover { color: var(--fg); }
+  .crumb .home { font-size: 15px; font-weight: 300; letter-spacing: .06em; font-stretch: 125%; color: var(--fg); }
+  .crumb b { font-weight: 500; color: var(--fg); }
+  .mode { width: 28px; height: 28px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--fg); }
+  .mode svg { width: 15px; height: 15px; }
+  header.top .links { margin-left: auto; display: flex; gap: clamp(14px, 2vw, 28px); }
+  header.top .links a { color: var(--dim); text-decoration: none; }
+  header.top .links a:hover { color: var(--fg); }
+  header.top .links a.go { color: var(--fg); }
+  header.top .links a.go::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 7px; border-radius: 50%; background: var(--accent); vertical-align: .12em; }
+  @media (max-width: 560px) { header.top .links a:not(.go) { display: none; } }
+
+  /* hero */
+  .hero { padding: clamp(40px, 9vw, 120px) 0 clamp(36px, 6vw, 72px); display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 80px); align-items: end; }
+  .hero h1 { font-size: clamp(88px, 17vw, 236px); line-height: .8; font-weight: 200; font-stretch: 125%; letter-spacing: -.02em; }
+  .hero h1 .dot { color: var(--accent); }
+  .lede { font-size: clamp(19px, 1.9vw, 24px); line-height: 1.32; font-weight: 400; text-wrap: pretty; }
+  .lede + p { margin-top: 1rem; font-size: 15px; line-height: 1.62; color: var(--dim); text-wrap: pretty; max-width: 34rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1.6rem; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; font: 500 14px/1 "Archivo", system-ui, sans-serif; text-decoration: none; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+  .btn:hover { opacity: .86; }
+  .meta { margin-top: 1rem; font: 400 11px/1.4 var(--mono); color: var(--dim); }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+
+  /* demo */
+  .demo { padding: clamp(20px, 4vw, 40px) 0 clamp(56px, 9vw, 120px); }
+  .demo-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin-bottom: 18px; }
+  h2 { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.05; font-weight: 300; font-stretch: 112%; letter-spacing: -.01em; text-wrap: balance; }
+  .eyebrow { font: 400 11px/1 var(--mono); color: var(--dim); letter-spacing: .04em; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+  .tabs button { border: 0; background: none; color: var(--dim); font: 500 13px/1 "Archivo", system-ui, sans-serif; height: 32px; padding: 0 14px; border-radius: 999px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+  .tabs .ctl { width: 32px; padding: 0; display: grid; place-items: center; color: var(--fg); }
+  .tabs .ctl svg { width: 12px; height: 12px; }
+
+  .rig { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .rig { grid-template-columns: 1fr; } }
+
+  .win { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); box-shadow: 0 1px 0 rgba(0,0,0,.02), 0 24px 60px -30px rgba(0,0,0,.25); }
+  .bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+  .bar .lights { display: flex; gap: 6px; }
+  .bar .lights i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .bar .title { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec { display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: #fff; font: 500 11px/1 var(--mono); opacity: 0; transition: opacity .2s; }
+  .rec::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1s steps(2) infinite; }
+  .rec.on { opacity: 1; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #f4f4f2; }
+  .stage { position: absolute; left: 0; top: 0; width: 640px; height: 400px; transform-origin: 0 0; transform: scale(var(--s, 1)); }
+  .screen .rim { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 3px var(--accent); opacity: 0; transition: opacity .25s; }
+  .screen.recording .rim { opacity: 1; }
+  .caption { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: 88%; padding: 7px 12px; border-radius: 8px; background: rgba(20,20,20,.86); color: #fff; font-size: clamp(11px, 1.3vw, 14px); line-height: 1.35; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .caption.on { opacity: 1; }
+  .caption span { opacity: 0; transition: opacity .15s; }
+  .caption span.on { opacity: 1; }
+
+  .keys { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+  .keys kbd { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; font-size: 12px; color: var(--fg); background: var(--bg); transition: background .12s, color .12s, border-color .12s; }
+  .keys kbd.down { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .keys .status { margin-left: 4px; }
+
+  /* scenes: other apps, so they keep their own light palette */
+  .sc { position: absolute; inset: 0; font-family: "Archivo", system-ui, sans-serif; color: #141414; }
+  .ref { background: #f2efe9; }
+  .r-nav { position: absolute; left: 30px; right: 30px; top: 22px; display: flex; gap: 22px; font-size: 13px; color: #5d574e; }
+  .r-nav b { font-weight: 600; letter-spacing: .12em; color: #141414; margin-right: auto; }
+  .r-hl { position: absolute; left: 30px; top: 104px; font-size: 54px; line-height: .98; font-weight: 300; letter-spacing: -.02em; }
+  .r-hl span { display: block; opacity: 0; }
+  .r-sub { position: absolute; left: 32px; top: 232px; font-size: 13px; color: #5d574e; }
+  .r-card { position: absolute; left: 400px; top: 186px; width: 208px; height: 170px; background: #fff; border-radius: 4px; padding: 8px; opacity: 0; box-shadow: 0 12px 30px -18px rgba(60,40,20,.5); }
+  .r-card i { display: block; height: 124px; border-radius: 2px; background: linear-gradient(160deg, #e7dccb, #c9b79c 60%, #a8916f); }
+  .r-card span { display: block; margin-top: 10px; font-size: 11px; color: #5d574e; }
+  .pv { background: #fbfbfb; }
+  .pv-meta { position: absolute; left: 24px; top: 18px; font: 400 11px/1 var(--mono); color: #8a8a8a; }
+  .pv-grid { position: absolute; left: 40px; top: 70px; width: 560px; height: 250px; }
+  .pv-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: #d9d9ff; }
+  .pv-type { position: absolute; left: 60px; top: 118px; display: flex; font-size: 132px; line-height: 1; font-weight: 200; font-stretch: 125%; letter-spacing: -.02em; }
+  .pv-type span { display: inline-block; }
+  .st { background: #f6f6f6; }
+  .st-page { position: absolute; left: 16px; top: 16px; width: 418px; bottom: 16px; background: #fff; border-radius: 6px; border: 1px solid #e6e6e6; }
+  .st-top { position: absolute; left: 20px; top: 16px; font-size: 11px; letter-spacing: .08em; font-stretch: 125%; font-weight: 300; }
+  .st-h { position: absolute; left: 20px; top: 92px; font-size: 38px; line-height: 1.02; font-weight: 300; letter-spacing: -.01em; }
+  .st-btn { position: absolute; left: 20px; top: 196px; height: 34px; padding: 0 16px; border-radius: 999px; border: 0; background: #141414; color: #fff; font: 500 12px/34px "Archivo", system-ui, sans-serif; transition: none; }
+  .st-btn.hover { background: #2b2b2b; }
+  .st-side { position: absolute; left: 448px; top: 16px; right: 16px; bottom: 16px; font-size: 11px; color: #555; }
+  .st-side b { display: block; margin: 4px 0 8px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #141414; }
+  .st-side p { padding: 8px 10px; margin-bottom: 6px; background: #fff; border: 1px solid #e6e6e6; border-radius: 6px; line-height: 1.3; }
+  .st-side p em { float: right; font-style: normal; color: #9a9a9a; }
+  .st-side .empty { color: #9a9a9a; border-style: dashed; background: transparent; }
+  .st-side .gap { height: 14px; }
+
+  .ink { position: absolute; inset: 0; width: 640px; height: 400px; overflow: visible; pointer-events: none; }
+  .ink path { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ink .badge circle { fill: var(--ink); }
+  .ink .badge text { fill: #fff; font: 600 11px/1 "Archivo", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .cursor { position: absolute; left: 0; top: 0; width: 18px; height: 24px; will-change: transform; }
+  .cursor svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+
+  /* the plate */
+  .plate { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 14px; min-height: 100%; }
+  .pl-head { display: flex; justify-content: space-between; gap: 12px; font: 400 11px/1.3 var(--mono); color: var(--dim); }
+  .pl-head b { color: var(--fg); font-weight: 500; }
+  .sheet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .tile { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 4px; background: var(--soft); outline: 1px dashed var(--line); outline-offset: -1px; }
+  .tile.full { outline: 0; }
+  .tile .stage { transform: scale(var(--ts, .2)); }
+  .tile .cursor { display: none; }
+  .tile em { position: absolute; left: 4px; bottom: 4px; padding: 2px 4px; border-radius: 3px; background: rgba(20,20,20,.8); color: #fff; font: 400 9px/1 var(--mono); font-style: normal; }
+  .route { margin-top: 12px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--dim); min-height: 40px; }
+  .route b { color: var(--fg); font-weight: 600; }
+  .route .chip { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 500; }
+  .out { margin-top: 12px; min-height: 240px; font: 400 11.5px/1.6 var(--mono); color: var(--fg); }
+  .out .ln { opacity: 0; transform: translateY(3px); transition: opacity .25s, transform .25s; white-space: pre-wrap; word-break: break-word; }
+  .out .ln.on { opacity: 1; transform: none; }
+  .out .file { color: var(--dim); }
+  .out .h { margin-top: 8px; color: var(--dim); }
+  .out .a { color: var(--accent); }
+  .out .stars { font-size: 18px; letter-spacing: 2px; color: var(--accent); }
+  .out .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+  .out button { font: 500 12px/1 "Archivo", system-ui, sans-serif; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .out button.on, .out button.fill { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .out button:disabled { opacity: .4; cursor: default; }
+  .out .card { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-family: "Archivo", system-ui, sans-serif; font-size: 13px; line-height: 1.4; white-space: normal; }
+  .out .card .thumb { flex: none; width: 112px; }
+  .out .card .thumb .tile { width: 112px; }
+  .out .card .txt { flex: 1; min-width: 0; }
+  .out textarea { width: 100%; min-height: 54px; margin-top: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: 400 12px/1.4 "Archivo", system-ui, sans-serif; resize: none; }
+  .out .note { color: var(--dim); font-family: "Archivo", system-ui, sans-serif; font-size: 12px; }
+  .placeholder { color: var(--dim); font-size: 13px; line-height: 1.5; }
+
+  /* sections */
+  section.band { padding: clamp(56px, 8vw, 110px) 0; border-top: 1px solid var(--line); }
+  .split { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(24px, 5vw, 80px); }
+  @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+  .prose p { font-size: 15px; line-height: 1.62; color: var(--dim); text-wrap: pretty; }
+  .prose p + p { margin-top: .9rem; }
+  .prose strong { color: var(--fg); font-weight: 500; }
+  .files { list-style: none; display: grid; gap: 0; }
+  .files li { display: grid; grid-template-columns: 11rem 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--dim); }
+  .files li:first-child { border-top: 1px solid var(--line); }
+  .files code { color: var(--fg); font-size: 13px; }
+  @media (max-width: 560px) { .files li { grid-template-columns: 1fr; gap: 4px; } }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 3vw, 40px); margin-top: 32px; }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+  .three h3 { font-size: 20px; font-weight: 500; margin-bottom: 10px; }
+  .three h3 span { color: var(--accent); font-weight: 300; font-stretch: 125%; margin-right: 8px; }
+  .three p { font-size: 15px; line-height: 1.6; color: var(--dim); text-wrap: pretty; }
+  pre { margin-top: 14px; padding: 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; line-height: 1.7; overflow-x: auto; color: var(--fg); }
+  pre .c { color: var(--dim); }
+  .credit { padding: clamp(40px, 6vw, 72px) 0; border-top: 1px solid var(--line); }
+  .credit .box { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; max-width: 46rem; }
+  .credit .seal { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--fg); display: grid; place-items: center; font-size: 11px; font-stretch: 125%; letter-spacing: .06em; }
+  .credit p { font-size: 15px; line-height: 1.62; color: var(--dim); }
+  .credit p b { color: var(--fg); font-weight: 500; }
+  footer.foot { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+  footer.foot a { color: var(--dim); text-decoration: none; }
+  footer.foot a:hover { color: var(--fg); }
+  footer.foot .mk { color: var(--fg); font-weight: 300; letter-spacing: .06em; font-stretch: 125%; margin-right: auto; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">jakedev.org</a><span aria-hidden="true">/</span><b>plate</b></nav>
+  <button class="mode" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M8 3.6a4.4 4.4 0 0 0 0 8.8z" fill="currentColor"/></svg></button>
+  <nav class="links" aria-label="Plate"><a href="#demo">Demo</a><a href="https://www.formanova.cloud/" target="_blank" rel="noopener">Forma Nova</a><a class="go" href="https://github.com/quakeob/plate" target="_blank" rel="noopener">GitHub</a></nav>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="t">
+    <h1 id="t">plate<span class="dot">.</span></h1>
+    <div>
+      <p class="lede">Show an agent the problem instead of describing it. Press ⌥⇧S, talk, click and draw on the screen, then press it again.</p>
+      <p>Plate packs what you saw, said and marked into one small capture. With Forma Nova, that capture goes somewhere useful: a breakdown of a reference, a rating for the engine, or an edit for the studio.</p>
+      <div class="actions">
+        <a class="btn" href="#demo">Watch a capture</a>
+        <a class="btn ghost" href="https://github.com/quakeob/plate" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+      <p class="meta">Free and open source · Apple silicon Mac · macOS 15 or later</p>
+    </div>
+  </section>
+
+  <section class="demo wrap" id="demo" aria-labelledby="demo-t">
+    <div class="demo-head">
+      <div>
+        <p class="eyebrow">Live demo</p>
+        <h2 id="demo-t">One capture, three places to go.</h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Where the capture goes">
+        <button role="tab" data-mode="breakdown" aria-selected="true">Breakdown</button>
+        <button role="tab" data-mode="review" aria-selected="false">Review</button>
+        <button role="tab" data-mode="studio" aria-selected="false">Studio</button>
+        <button class="ctl" type="button" data-ctl aria-label="Pause"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" fill="currentColor"/><rect x="7.4" y="1.5" width="2.6" height="9" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <div class="rig">
+      <div class="win">
+        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title" data-title>halden.studio</span><span class="rec" data-rec>0:00</span></div>
+        <div class="screen" data-screen aria-label="A recorded screen. The demo plays a capture with narration and drawn marks." role="img">
+          <div class="stage" data-stage></div>
+          <div class="rim" aria-hidden="true"></div>
+          <div class="caption" data-caption aria-hidden="true"></div>
+        </div>
+        <div class="keys" aria-hidden="true"><kbd data-k="opt">⌥</kbd><kbd data-k="shift">⇧</kbd><kbd data-k="s">S</kbd><span class="status" data-status>Press ⌥⇧S to record</span></div>
+      </div>
+      <div class="plate" aria-live="polite">
+        <div class="pl-head"><b data-name>plate-0412.plate</b><span data-plmeta>waiting</span></div>
+        <div class="sheet" data-sheet><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div></div>
+        <div class="route" data-route><span class="placeholder">The plate develops here when the recording stops.</span></div>
+        <div class="out" data-out></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="in-t">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">The capture</p>
+        <h2 id="in-t">Everything you meant, in a few files.</h2>
+      </div>
+      <div>
+        <ul class="files">
+          <li><code>contact-sheet.png</code><span>The keyframes on one sheet, with your marks drawn in, so an agent sees the whole take at a glance.</span></li>
+          <li><code>frames/</code><span>Each keyframe at full resolution, for a closer look.</span></li>
+          <li><code>summary.md</code><span>What you said, lined up in time with every click, key and mark.</span></li>
+          <li><code>plate.json</code><span>The same thing as a structured manifest.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="go-t">
+    <div class="wrap">
+      <p class="eyebrow">With Forma Nova</p>
+      <h2 id="go-t">It listens for where the capture should go.</h2>
+      <div class="three">
+        <div><h3><span>01</span>Breakdown</h3><p>Say “breakdown”, or record any site that isn’t Forma Nova. You get your words with timestamps, every mark with its time and box, and the motion measured around each one: onset, peak, settle and pacing. Evidence for a reference, never a copy of it.</p></div>
+        <div><h3><span>02</span>Review</h3><p>Say the stars out loud. “Four out of five” becomes a rating with your name on it, and each mark becomes a lesson draft. A rating is only written when both the stars and the piece are known.</p></div>
+        <div><h3><span>03</span>Studio</h3><p>Record the studio and the capture waits under From Plate. Use fills in the change for you. You still press Run, so a capture never starts the agent on its own.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="ag-t">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">For agents</p>
+        <h2 id="ag-t">Your agent can look closer.</h2>
+      </div>
+      <div class="prose">
+        <p>Install the skill for Claude Code, Codex, OpenCode and other agents. An agent that gets a Plate paste reads the sheet and the transcript, opens the frames your words point at, and asks for more when it needs it.</p>
+<pre><span class="c"># once</span>
+bunx skills add quakeob/plate
+
+<span class="c"># the moment you said something</span>
+plate zoom latest --at "overshoots a hair"
+<span class="c"># the second mark you drew</span>
+plate zoom latest --mark 2
+<span class="c"># a range of frames</span>
+plate frames latest --from 0:02 --to 0:07
+<span class="c"># a shareable video, cropped and zoomed</span>
+plate export latest --zoom</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="install" aria-labelledby="ins-t">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Install</p>
+        <h2 id="ins-t">Build it on your Mac.</h2>
+      </div>
+      <div class="prose">
+        <p>There’s no download yet. Plate needs an Apple silicon Mac on macOS 15 or later, and live transcription needs macOS 26. Build and install it from the repo:</p>
+<pre>git clone https://github.com/quakeob/plate
+cd plate
+./scripts/install-app.sh   <span class="c"># installs ~/Applications/Plate.app</span></pre>
+        <p>For the Forma Nova flow, point Plate’s <code>onCapture</code> hook at the capture script in Forma Nova. Its setup lives in the Forma Nova repo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="credit" aria-label="Credit">
+    <div class="wrap">
+      <div class="box">
+        <span class="seal" aria-hidden="true">MIT</span>
+        <p><b>Built on Scrawl.</b> Plate is a fork of <a href="https://github.com/kitlangton/scrawl" target="_blank" rel="noopener">Scrawl</a> by <a href="https://github.com/kitlangton" target="_blank" rel="noopener">Kit Langton</a>, under the MIT license. Almost everything here started as Kit’s work. The fork renames it and adds the <code>onCapture</code> hook and the Forma Nova capture flow.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span class="mk">plate</span><a href="/">jakedev.org</a><a href="/formanova/">Forma Nova</a><a href="/building/">Building</a><a href="https://github.com/quakeob/plate" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/kitlangton/scrawl" target="_blank" rel="noopener">Scrawl, the original</a></footer>
+
+<script>
+(() => {
+  // theme toggle: follows the system until picked; a pick lasts for this visit
+  const root = document.documentElement, mode = document.querySelector('.mode');
+  try { const t = sessionStorage.getItem('plate-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const label = () => mode && mode.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+  label();
+  mode && mode.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { sessionStorage.setItem('plate-theme', root.dataset.theme); } catch (e) {} label(); });
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const stage = $('[data-stage]'), screen = $('[data-screen]'), cap = $('[data-caption]'), rec = $('[data-rec]');
+  const title = $('[data-title]'), status = $('[data-status]'), sheet = $('[data-sheet]'), route = $('[data-route]'), out = $('[data-out]');
+  const plName = $('[data-name]'), plMeta = $('[data-plmeta]'), ctl = $('[data-ctl]');
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const keys = Object.fromEntries([...document.querySelectorAll('[data-k]')].map(k => [k.dataset.k, k]));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SVG = 'http://www.w3.org/2000/svg';
+
+  // fit the 640 x 400 stage to the window
+  const fit = () => {
+    screen.style.setProperty('--s', screen.clientWidth / 640);
+    for (const t of document.querySelectorAll('.tile')) t.style.setProperty('--ts', t.clientWidth / 640);
+  };
+  new ResizeObserver(fit).observe(screen);
+  new ResizeObserver(fit).observe(sheet);
+
+  // one clock for every motion, so pausing pauses everything
+  const clock = { t: 0, last: 0, paused: false, visible: false, subs: new Set() };
+  const STOP = Symbol('stop');
+  const loop = ts => {
+    const dt = clock.last ? Math.min(ts - clock.last, 50) : 0; clock.last = ts;
+    if (!clock.paused && clock.visible) { clock.t += dt; for (const f of [...clock.subs]) f(clock.t); }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  const sub = (tok, fn) => new Promise((res, rej) => {
+    const f = t => { if (tok.dead) { clock.subs.delete(f); rej(STOP); return; } if (fn(t)) { clock.subs.delete(f); res(); } };
+    clock.subs.add(f);
+  });
+  const wait = (tok, ms) => (reduce || ms <= 0) ? (tok.dead ? Promise.reject(STOP) : Promise.resolve()) : (() => { const end = clock.t + ms; return sub(tok, t => t >= end); })();
+  const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const tween = (tok, ms, step, e = ease) => {
+    if (reduce || ms <= 0) { step(1); return tok.dead ? Promise.reject(STOP) : Promise.resolve(); }
+    const start = clock.t;
+    return sub(tok, t => { const p = Math.min(1, (t - start) / ms); step(e(p)); return p >= 1; });
+  };
+  const go = p => p.catch(() => {});
+  // a take runs on script time, so the stamps in the plate match what you watched
+  const now = k => reduce ? k.v : clock.t - k.start;
+  const until = (k, ms) => { if (reduce) { k.v = Math.max(k.v, ms); return wait(k.tok, 0); } return wait(k.tok, ms - now(k)); };
+  const fmt = ms => { const s = ms / 1000; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') + '.' + Math.floor((s % 1) * 10); };
+  const fmtS = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  const SCENES = {
+    breakdown: { title: 'halden.studio', html: `<div class="sc ref"><div class="r-nav"><b>HALDEN</b><span>Work</span><span>Rooms</span><span>Contact</span></div><h3 class="r-hl" data-t="hl"><span>Quiet rooms,</span><span>loud light.</span></h3><p class="r-sub">Interiors for small hotels.</p><div class="r-card" data-t="card"><i></i><span>Room 04, north light</span></div></div>` },
+    review: { title: 'Preview · techniques/drift-type@3', html: `<div class="sc pv"><div class="pv-meta">techniques/drift-type@3 · 1440 px</div><div class="pv-grid" data-t="grid">${Array.from({ length: 9 }, (_, i) => `<i style="left:${i * 70}px"></i>`).join('')}</div><div class="pv-type" data-t="type">${[...'drift'].map(c => `<span>${c}</span>`).join('')}</div></div>` },
+    studio: { title: 'Forma Nova Studio', html: `<div class="sc st"><div class="st-page"><div class="st-top">FORMANOVA</div><div class="st-h">Brands that run<br>like software.</div><button class="st-btn" data-t="btn" tabindex="-1">Start a project</button></div><div class="st-side"><b>Requests</b><p>Tighten hero spacing <em>done</em></p><p>Swap the services order <em>done</em></p><div class="gap"></div><b>From Plate</b><p class="empty" data-t="inbox">Nothing yet</p></div></div>` },
+  };
+  const CURSOR = `<svg viewBox="0 0 18 24"><path d="M1.5 1.5v18.2l4.6-4.4 3.1 7.1 3-1.3-3-7h6.3z" fill="#141414" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+
+  const rel = el => {
+    const s = parseFloat(getComputedStyle(screen).getPropertyValue('--s')) || 1, a = stage.getBoundingClientRect(), b = el.getBoundingClientRect();
+    return { x: (b.left - a.left) / s, y: (b.top - a.top) / s, w: b.width / s, h: b.height / s };
+  };
+
+  function setup(mode) {
+    const sc = SCENES[mode];
+    stage.innerHTML = sc.html + `<svg class="ink" viewBox="0 0 640 400"></svg><div class="cursor">${CURSOR}</div>`;
+    title.textContent = sc.title;
+    cap.innerHTML = ''; cap.classList.remove('on'); rec.classList.remove('on'); rec.textContent = '0:00';
+    screen.classList.remove('recording');
+    sheet.innerHTML = '<div class="tile"></div>'.repeat(4);
+    route.innerHTML = '<span class="placeholder">The plate develops here when the recording stops.</span>';
+    out.innerHTML = ''; plMeta.textContent = 'waiting';
+    for (const k of Object.values(keys)) k.classList.remove('down');
+    status.textContent = 'Press ⌥⇧S to record';
+    fit();
+  }
+
+  // the pointer
+  const cur = { x: 520, y: 330 };
+  const moveTo = (k, x, y, ms = 600) => {
+    const el = $('.cursor', stage), x0 = cur.x, y0 = cur.y;
+    return tween(k.tok, ms, p => { cur.x = x0 + (x - x0) * p; cur.y = y0 + (y - y0) * p; el.style.transform = `translate(${cur.x}px, ${cur.y}px)`; });
+  };
+  const place = (x, y) => { cur.x = x; cur.y = y; const el = $('.cursor', stage); if (el) el.style.transform = `translate(${x}px, ${y}px)`; };
+
+  // hand-drawn ink
+  const smooth = pts => pts.reduce((d, p, i) => i === 0 ? `M${p[0].toFixed(1)} ${p[1].toFixed(1)}` : d + ` Q${pts[i - 1][0].toFixed(1)} ${pts[i - 1][1].toFixed(1)} ${((pts[i - 1][0] + p[0]) / 2).toFixed(1)} ${((pts[i - 1][1] + p[1]) / 2).toFixed(1)}`, '') + ` L${pts[pts.length - 1][0].toFixed(1)} ${pts[pts.length - 1][1].toFixed(1)}`;
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const loopPath = (r, pad = 14) => {
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2, rx = r.w / 2 + pad, ry = r.h / 2 + pad, pts = [];
+    const a0 = -2.3, n = 44, turn = Math.PI * 2 * 1.1;
+    for (let i = 0; i <= n; i++) { const a = a0 + turn * i / n, j = 1 + (rnd() - .5) * .05 + (i / n) * .06; pts.push([cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j]); }
+    return { d: smooth(pts), at: pts[0] };
+  };
+  const arrowPath = (x1, y1, x2, y2, bend = .25) => {
+    const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend;
+    const ang = Math.atan2(y2 - my, x2 - mx), h = 13;
+    const a = [x2 - h * Math.cos(ang - .5), y2 - h * Math.sin(ang - .5)], b = [x2 - h * Math.cos(ang + .5), y2 - h * Math.sin(ang + .5)];
+    return { d: `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2} M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${x2} ${y2} L${b[0].toFixed(1)} ${b[1].toFixed(1)}`, at: [x1, y1] };
+  };
+  async function draw(k, shape, n, ms = 700) {
+    const svg = $('.ink', stage), p = document.createElementNS(SVG, 'path');
+    p.setAttribute('d', shape.d); svg.appendChild(p);
+    const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+    keys.shift.classList.add('down'); status.textContent = 'Drawing · hold ⇧';
+    await tween(k.tok, ms, e => { p.style.strokeDashoffset = len * (1 - e); }, p => p);
+    keys.shift.classList.remove('down'); status.textContent = 'Recording';
+    const g = document.createElementNS(SVG, 'g'); g.setAttribute('class', 'badge');
+    g.innerHTML = `<circle cx="${shape.at[0] - 4}" cy="${shape.at[1] - 10}" r="9"/><text x="${shape.at[0] - 4}" y="${shape.at[1] - 10}">${n}</text>`;
+    svg.appendChild(g);
+  }
+
+  // narration
+  async function say(k, text) {
+    k.said.push([now(k), text]);
+    cap.innerHTML = text.split(' ').map(w => `<span>${w}</span>`).join(' ');
+    cap.classList.add('on');
+    for (const w of cap.querySelectorAll('span')) { w.classList.add('on'); await wait(k.tok, 150); }
+  }
+
+  // keyframes, frozen as they were
+  function snap(k) {
+    const c = stage.cloneNode(true); c.removeAttribute('data-stage');
+    k.frames.push({ v: now(k), node: c });
+  }
+  const tileOf = f => { const t = document.createElement('div'); t.className = 'tile full'; t.appendChild(f.node.cloneNode(true)); const em = document.createElement('em'); em.textContent = fmt(f.v); t.appendChild(em); return t; };
+
+  async function press(k, on) {
+    for (const n of ['opt', 'shift', 's']) keys[n].classList.add('down');
+    await wait(k.tok, 260);
+    for (const n of ['opt', 'shift', 's']) keys[n].classList.remove('down');
+    screen.classList.toggle('recording', on); rec.classList.toggle('on', on);
+    status.textContent = on ? 'Recording' : 'Building the plate';
+    if (on) { k.t0 = clock.t; k.timer = t => { rec.textContent = fmtS(now(k)); }; clock.subs.add(k.timer); }
+    else { clock.subs.delete(k.timer); cap.classList.remove('on'); k.end = now(k); rec.textContent = fmtS(k.end); }
+  }
+
+  // each take: what's on screen, what's said, what's drawn
+  const TAKES = {
+    async breakdown(k) {
+      const hl = $('[data-t="hl"]', stage), card = $('[data-t="card"]', stage), lines = [...hl.children];
+      await until(k, 300); await press(k, true);
+      go(moveTo(k, 300, 300, 700));
+      await until(k, 600); await say(k, 'Breakdown.');
+      // the page reloads and the headline comes in: rise, a small overshoot, then it settles
+      await until(k, 900); k.anim = now(k);
+      lines.forEach((l, i) => go(wait(k.tok, i * 120).then(() => tween(k.tok, 900, p => {
+        const y = 40 * (1 - p) - 6 * Math.sin(Math.PI * Math.min(1, p * 1.25)) * (p > .55 ? 1 : 0);
+        l.style.opacity = Math.min(1, p * 1.6); l.style.transform = `translateY(${y.toFixed(1)}px)`;
+      }, p => 1 - Math.pow(1 - p, 3)))));
+      await until(k, 1300); snap(k);
+      await say(k, 'Watch the headline come in.');
+      await until(k, 2500); await say(k, 'It rises, overshoots a hair, then settles.');
+      const r1 = rel(hl);
+      await moveTo(k, r1.x - 10, r1.y - 6, 500);
+      await until(k, 3900); const m1 = loopPath(r1, 16); k.marks.push([now(k), 'circle', r1]); await draw(k, m1, 1, 900);
+      await until(k, 5000); snap(k);
+      go(tween(k.tok, 700, p => { card.style.opacity = p; card.style.transform = `translateY(${(14 * (1 - p)).toFixed(1)}px)`; }));
+      await until(k, 5300); await say(k, 'And this card waits for it.');
+      const r2 = rel(card);
+      const a = arrowPath(r1.x + r1.w - 20, r1.y + r1.h + 22, r2.x - 10, r2.y + 30, -.18);
+      await moveTo(k, a.at[0], a.at[1], 400);
+      await until(k, 6800); k.marks.push([now(k), 'arrow', { x: r2.x, y: r2.y, w: r2.w, h: r2.h }]); await draw(k, a, 2, 650);
+      await until(k, 7900); snap(k);
+      await until(k, 8800); snap(k); await press(k, false);
+    },
+    async review(k) {
+      const grid = $('[data-t="grid"]', stage), type = $('[data-t="type"]', stage), letters = [...type.children], gl = [...grid.children];
+      letters.forEach((l, i) => { l.style.transform = `translateX(${(i - 2) * 24}px)`; l.style.opacity = .25; });
+      await until(k, 300); await press(k, true);
+      go(moveTo(k, 330, 340, 700));
+      // the type drifts home slowly; the grid snaps early
+      go(tween(k.tok, 4200, p => letters.forEach((l, i) => { l.style.transform = `translateX(${((i - 2) * 24 * (1 - p)).toFixed(1)}px)`; l.style.opacity = .25 + .75 * p; }), p => 1 - Math.pow(1 - p, 2)));
+      await until(k, 700); await say(k, 'Four out of five.');
+      await until(k, 1500); snap(k);
+      await until(k, 2000); await say(k, 'The drift is right.');
+      await until(k, 2600);
+      gl.forEach(g => { g.style.transform = 'translateX(8px)'; g.style.background = '#9a9aff'; });
+      await until(k, 3000); await say(k, 'But the grid snaps here, before the type settles.');
+      const r = rel(grid), box = { x: r.x + 200, y: r.y + 30, w: 150, h: r.h - 60 };
+      await moveTo(k, box.x - 8, box.y + 10, 500);
+      await until(k, 4300); k.marks.push([now(k), 'circle', box]); await draw(k, loopPath(box, 12), 1, 900);
+      await until(k, 5500); snap(k);
+      await until(k, 6500); snap(k);
+      await until(k, 7300); snap(k); await press(k, false);
+    },
+    async studio(k) {
+      const btn = $('[data-t="btn"]', stage);
+      await until(k, 300); await press(k, true);
+      go(moveTo(k, 200, 300, 700));
+      await until(k, 700); await say(k, 'Studio.');
+      const r = rel(btn);
+      await moveTo(k, r.x + r.w * .6, r.y + r.h * .55, 600); btn.classList.add('hover');
+      await until(k, 1700); snap(k);
+      await say(k, 'Move this button lower,');
+      await until(k, 2900); btn.classList.remove('hover'); await moveTo(k, r.x - 10, r.y - 8, 300);
+      k.marks.push([now(k), 'circle', r]); await draw(k, loopPath(r, 12), 1, 800);
+      await until(k, 4100); snap(k);
+      const a = arrowPath(r.x + r.w + 26, r.y + r.h / 2, r.x + r.w + 26, r.y + r.h + 80, .3);
+      await moveTo(k, a.at[0], a.at[1], 300);
+      await until(k, 4500); k.marks.push([now(k), 'arrow', { x: r.x, y: r.y + r.h + 40, w: r.w, h: 40 }]); await draw(k, a, 2, 550);
+      await until(k, 5200); await say(k, 'and give the hover more weight.');
+      await moveTo(k, r.x + r.w * .5, r.y + r.h * .5, 400); btn.classList.add('hover');
+      await until(k, 6400); snap(k);
+      await until(k, 7200); snap(k); await press(k, false);
+    },
+  };
+
+  // what Forma Nova makes of each take
+  const ROUTES = { breakdown: ['breakdown', 'Breakdown'], review: ['four out of five', 'Review'], studio: ['studio', 'Studio'] };
+  const box = r => `x ${Math.round(r.x)} y ${Math.round(r.y)} w ${Math.round(r.w)} h ${Math.round(r.h)}`;
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const OUT = {
+    breakdown: k => {
+      const a = k.anim, peak = a + 560, settle = a + 1020;
+      return [
+        ['file', `captures/plate/${k.id}/breakdown.md`],
+        ['h', '## Said'],
+        ...k.said.map(([v, t]) => ['', `${fmt(v)}  “${esc(t)}”`]),
+        ['h', '## Marks'],
+        ...k.marks.map(([v, s, r], i) => ['', `✎${'①②③'[i]} ${fmt(v)}  ${s.padEnd(6)} ${box(r)}`]),
+        ['h', '## Motion around ✎①'],
+        ['', `onset <span class="a">${fmt(a)}</span> · peak <span class="a">${fmt(peak)}</span> · settle <span class="a">${fmt(settle)}</span>`],
+        ['', 'moving 1.0 s · eases out, one overshoot, then holds'],
+        ['', 'where: upper left third, rising'],
+      ];
+    },
+    review: k => [
+      ['stars', '★★★★<span style="opacity:.25">★</span>  <span style="font-size:12px;letter-spacing:0">4 / 5 · rater jake</span>'],
+      ['', 'item techniques/drift-type@3'],
+      ['h', 'ratings/ratings.jsonl  +1'],
+      ['', `{"item":"techniques/drift-type@3","stars":4,"rater":"jake","note":"plate ${k.id}, 1440 px"}`],
+      ['h', `captures/plate/${k.id}/review.json`],
+      ...k.marks.map(([v], i) => ['', `lesson draft ✎${'①②③'[i]} ${fmt(v)}: “the grid snaps before the type settles”`]),
+      ['html', '<div class="row"><span class="note">Bug or taste? You decide, then write the rule.</span><button type="button" data-pick>bug</button><button type="button" data-pick>taste</button></div>'],
+    ],
+    studio: k => [
+      ['h', 'Studio · From Plate'],
+      ['card', ''],
+      ['html', `<textarea aria-label="Change" data-change placeholder="The change goes here when you press Use." readonly></textarea><div class="row"><button type="button" data-use>Use</button><button type="button" data-run disabled>Run</button><span class="note" data-runnote>A capture never starts the agent on its own.</span></div>`],
+    ],
+  };
+
+  async function develop(k, mode) {
+    status.textContent = 'Building the plate';
+    await wait(k.tok, 500);
+    const tiles = k.frames.slice(-4);
+    sheet.innerHTML = '';
+    for (const f of tiles) { sheet.appendChild(tileOf(f)); fit(); await wait(k.tok, 180); }
+    plMeta.textContent = `${fmtS(k.end)} · ${tiles.length} frames · ${k.said.length} lines said`;
+    const [heard, name] = ROUTES[mode];
+    route.innerHTML = `Heard “${heard}”, sent to <span class="chip">${name}</span>`;
+    status.textContent = 'Plate ready · ⌥⇧V pastes it';
+    await wait(k.tok, 400);
+    for (const [cls, html] of OUT[mode](k)) {
+      const d = document.createElement('div'); d.className = 'ln ' + cls;
+      if (cls === 'card') {
+        d.innerHTML = `<div class="card"><div class="thumb"></div><div class="txt"><div>“Move this button lower, and give the hover more weight.”</div><div class="note" style="margin-top:6px">${fmtS(k.end)} · 2 marks · Forma Nova Studio</div></div></div>`;
+        d.querySelector('.thumb').appendChild(tileOf(k.frames[k.frames.length - 2]));
+        const inbox = $('[data-t="inbox"]', stage); if (inbox) { inbox.classList.remove('empty'); inbox.textContent = 'Move this button lower…'; }
+      } else d.innerHTML = html;
+      out.appendChild(d); fit();
+      await wait(k.tok, 16); d.classList.add('on');
+      await wait(k.tok, 140);
+    }
+    wire(mode);
+  }
+
+  function wire(mode) {
+    if (mode === 'review') for (const b of out.querySelectorAll('[data-pick]')) b.addEventListener('click', () => { out.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('on', x === b)); hold(); });
+    if (mode === 'studio') {
+      const use = $('[data-use]', out), run = $('[data-run]', out), ta = $('[data-change]', out), note = $('[data-runnote]', out);
+      use.addEventListener('click', () => { ta.value = 'Move “Start a project” lower in the hero, and give its hover more weight. See marks ① and ② in the capture.'; run.disabled = false; use.classList.add('fill'); note.textContent = 'Check it, then press Run.'; hold(); });
+      run.addEventListener('click', () => { note.textContent = 'In the studio, Run starts the edit. Here it stops at the demo.'; hold(); });
+    }
+  }
+
+  // playback
+  const order = ['breakdown', 'review', 'studio'];
+  let cur_mode = 'breakdown', tok = { dead: true }, auto = true, n = 412;
+  const hold = () => { auto = false; };
+  async function play(mode) {
+    tok.dead = true; tok = { dead: false };
+    const k = { tok, v: 0, start: clock.t, said: [], marks: [], frames: [], id: String(n++).padStart(4, '0') };
+    cur_mode = mode; seed = 7;
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
+    plName.textContent = `plate-${k.id}.plate`;
+    setup(mode); place(520, 330);
+    try {
+      await TAKES[mode](k);
+      await develop(k, mode);
+      if (reduce) return;
+      await wait(k.tok, 9000);
+      if (auto) play(order[(order.indexOf(mode) + 1) % 3]);
+    } catch (e) { if (e !== STOP) throw e; }
+  }
+  tabs.forEach(t => t.addEventListener('click', () => { auto = false; setPaused(false); play(t.dataset.mode); }));
+  tabs.forEach((t, i) => t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const nx = tabs[(i + d + 3) % 3]; nx.focus(); nx.click(); } }));
+  const PAUSE = ctl.innerHTML, PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>';
+  const setPaused = p => { clock.paused = p; ctl.innerHTML = p ? PLAY : PAUSE; ctl.setAttribute('aria-label', p ? 'Play' : 'Pause'); };
+  ctl.addEventListener('click', () => setPaused(!clock.paused));
+  if (reduce) ctl.hidden = true;
+
+  let started = false;
+  new IntersectionObserver(([e]) => {
+    clock.visible = e.isIntersecting;
+    if (e.isIntersecting && !started) { started = true; play('breakdown'); }
+  }, { threshold: .25 }).observe(screen);
+  document.addEventListener('visibilitychange', () => { clock.last = 0; });
+  setup('breakdown'); place(520, 330);
+})();
+</script>
+</body>
+</html>
