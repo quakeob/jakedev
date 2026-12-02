@@ -1,0 +1,1 @@
+import{t as e}from"./bored.D8gVDBXx.js";e();var t=3e3,n=`bored-seen`,r=document.querySelector(`.bored-toggle`);if(r){let e=()=>{r.hidden=!1;try{sessionStorage.setItem(n,`1`)}catch{}},i=!1;try{i=sessionStorage.getItem(n)===`1`}catch{}i?e():setTimeout(e,t)}
