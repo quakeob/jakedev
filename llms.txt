@@ -8,7 +8,7 @@ My visual work has grown to around 4 million views a month. The places get notic
 
 With software, I work closely with the people who'll use it. I learn the problem, map how the tools should connect, design the interface, then build and improve it around real feedback. For clients I stay close to the day-to-day work, so the software fits the process and not the other way round. Most of it is workflow automation, AI agents and web apps, built around clear flows and practical business needs.
 
-Right now I'm building Forma Nova, a design-focused AI development tool, and Pholio, an expressive portfolio and link-in-bio for creators. Both bring my technical and creative work together.
+Right now I'm building Forma Nova, a creative studio for websites, UX/UI and brand automation that works with its own generative design engine, and Pholio, an expressive portfolio and link-in-bio for creators. Both bring my technical and creative work together.
 
 
 ## Hire Jake for
@@ -33,7 +33,7 @@ Right now I'm building Forma Nova, a design-focused AI development tool, and Pho
 - Rates and the full media kit: on request, by email to jake@bryt.works
 - [Work](https://jakedev.org/work/): every photo story and software project
 - [Building](https://jakedev.org/building/): products in progress
-- [Forma Nova](https://jakedev.org/formanova/): a generative web design engine and collective learning database, with the live site embedded
+- [Forma Nova](https://jakedev.org/formanova/): formfactor, a creative studio for websites, UX/UI and brand automation, built on its own generative web design engine; the live site is embedded
 - [Pholio](https://jakedev.org/pholio/): an expressive portfolio and link-in-bio for creators (not public yet)
 - [TodoLock](https://jakedev.org/todolock/): iOS to-do list that locks chosen apps until the daily quota is done (App Store, v1.2)
 - [JAM](https://jakedev.org/jam/): agent development environment for hackathon teams, built in one day
@@ -62,5 +62,5 @@ Right now I'm building Forma Nova, a design-focused AI development tool, and Pho
 - [TodoLock](https://jakedev.org/software/todolock/): A to-do list that locks the apps you choose until you hit your daily quota.
 - [JAM](https://jakedev.org/software/jam/): An open-source agent development environment for hackathon teams: one shared context brain, one safe merge path for people and agents, one focus-first interface.
 - [WuakLock](https://jakedev.org/software/wuaklock/): A local Windows companion for Deadlock: player and team stats, a movable overlay, and match history recorded on your own PC.
-- [Forma Nova](https://jakedev.org/building/#forma-nova): A generative web design engine and a collective learning database, in one evolving system. In progress · landing page live.
+- [Forma Nova](https://jakedev.org/building/#forma-nova): A creative studio for websites, UX/UI and brand automation, built on its own generative web design engine. Studio open · taking projects.
 - [Pholio](https://jakedev.org/building/#pholio): An expressive portfolio and link-in-bio for creators. Your links, your work and your world, on one page that feels like you. In progress · not public yet.
