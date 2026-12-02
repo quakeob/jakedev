@@ -175,9 +175,10 @@
   /* sections */
   section.band { padding: clamp(56px, 8vw, 110px) 0; border-top: 1px solid var(--line); }
   .split { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(24px, 5vw, 80px); }
+  .split > * { min-width: 0; }
   @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
   .prose p { font-size: 15px; line-height: 1.62; color: var(--dim); text-wrap: pretty; }
-  .prose p + p { margin-top: .9rem; }
+  .prose p + p, .prose pre + p { margin-top: .9rem; }
   .prose strong { color: var(--fg); font-weight: 500; }
   .files { list-style: none; display: grid; gap: 0; }
   .files li { display: grid; grid-template-columns: 11rem 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--dim); }
@@ -191,15 +192,12 @@
   .three p { font-size: 15px; line-height: 1.6; color: var(--dim); text-wrap: pretty; }
   pre { margin-top: 14px; padding: 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; line-height: 1.7; overflow-x: auto; color: var(--fg); }
   pre .c { color: var(--dim); }
-  .credit { padding: clamp(40px, 6vw, 72px) 0; border-top: 1px solid var(--line); }
-  .credit .box { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; max-width: 46rem; }
-  .credit .seal { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--fg); display: grid; place-items: center; font-size: 11px; font-stretch: 125%; letter-spacing: .06em; }
-  .credit p { font-size: 15px; line-height: 1.62; color: var(--dim); }
-  .credit p b { color: var(--fg); font-weight: 500; }
   footer.foot { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
   footer.foot a { color: var(--dim); text-decoration: none; }
   footer.foot a:hover { color: var(--fg); }
-  footer.foot .mk { color: var(--fg); font-weight: 300; letter-spacing: .06em; font-stretch: 125%; margin-right: auto; }
+  footer.foot .mk { color: var(--fg); font-weight: 300; letter-spacing: .06em; font-stretch: 125%; }
+  footer.foot .built { margin-right: auto; }
+  footer.foot .built a { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
@@ -324,17 +322,9 @@ cd plate
     </div>
   </section>
 
-  <section class="credit" aria-label="Credit">
-    <div class="wrap">
-      <div class="box">
-        <span class="seal" aria-hidden="true">MIT</span>
-        <p><b>Built on Scrawl.</b> Plate is a fork of <a href="https://github.com/kitlangton/scrawl" target="_blank" rel="noopener">Scrawl</a> by <a href="https://github.com/kitlangton" target="_blank" rel="noopener">Kit Langton</a>, under the MIT license. Almost everything here started as Kit’s work. The fork renames it and adds the <code>onCapture</code> hook and the Forma Nova capture flow.</p>
-      </div>
-    </div>
-  </section>
 </main>
 
-<footer class="foot"><span class="mk">plate</span><a href="/">jakedev.org</a><a href="/formanova/">Forma Nova</a><a href="/building/">Building</a><a href="https://github.com/quakeob/plate" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/kitlangton/scrawl" target="_blank" rel="noopener">Scrawl, the original</a></footer>
+<footer class="foot"><span class="mk">plate</span><span class="built">Built on <a href="https://github.com/kitlangton/scrawl" target="_blank" rel="noopener">Scrawl</a> by Kit Langton, tailored to Forma Nova.</span><a href="/">jakedev.org</a><a href="/formanova/">Forma Nova</a><a href="/building/">Building</a><a href="https://github.com/quakeob/plate" target="_blank" rel="noopener">GitHub</a></footer>
 
 <script>
 (() => {
