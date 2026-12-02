@@ -31,7 +31,7 @@ Right now I'm building Forma Nova, a creative studio for websites, UX/UI and bra
 - [About](https://jakedev.org/about/): bio, services, media kit and contact
 - [Brands](https://jakedev.org/brands/): brand deals, UGC and outdoor collaborations: reach, deliverables, settings, concepts, rigs and FAQ
 - Rates and the full media kit: on request, by email to jake@bryt.works
-- [Work](https://jakedev.org/work/): every photo story and software project
+- [Work](https://jakedev.org/work/): split in two: [outdoor work](https://jakedev.org/work/outdoor/), every photo story, and [tech work](https://jakedev.org/work/tech/), every software project and website
 - [Building](https://jakedev.org/building/): products in progress
 - [Forma Nova](https://jakedev.org/formanova/): formfactor, a creative studio for websites, UX/UI and brand automation, built on its own generative web design engine; the live site is embedded
 - [Pholio](https://jakedev.org/pholio/): an expressive portfolio and link-in-bio for creators (not public yet)

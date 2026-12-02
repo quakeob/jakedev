@@ -1,4 +1,4 @@
-import{t as e}from"./bored.BHokGMni.js";var t=matchMedia(`(prefers-reduced-motion: reduce)`).matches,n=`
+import{t as e}from"./bored.D8x8Gfer.js";var t=matchMedia(`(prefers-reduced-motion: reduce)`).matches,n=`
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
 float snoise(vec2 v) {
