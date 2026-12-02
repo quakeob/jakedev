@@ -416,13 +416,34 @@ cd plate
     fit();
   }
 
-  // the pointer
-  const cur = { x: 520, y: 330 };
-  const moveTo = (k, x, y, ms = 600) => {
-    const el = $('.cursor', stage), x0 = cur.x, y0 = cur.y;
-    return tween(k.tok, ms, p => { cur.x = x0 + (x - x0) * p; cur.y = y0 + (y - y0) * p; el.style.transform = `translate(${cur.x}px, ${cur.y}px)`; });
-  };
-  const place = (x, y) => { cur.x = x; cur.y = y; const el = $('.cursor', stage); if (el) el.style.transform = `translate(${x}px, ${y}px)`; };
+  // the pointer: one motion at a time, on a gentle arc with minimum-jerk timing, drawn every frame.
+  // A new move starts from wherever the pointer is, so moves never fight or jump.
+  const cur = { x: 520, y: 330, move: null, pen: null, el: null, side: 1 };
+  const jerk = p => p * p * p * (10 + p * (-15 + 6 * p));
+  const paint = () => { if (cur.el) cur.el.style.transform = `translate3d(${cur.x.toFixed(2)}px, ${cur.y.toFixed(2)}px, 0)`; };
+  clock.subs.add(t => {
+    const m = cur.move;
+    if (cur.pen) { const [x, y] = cur.pen(); cur.x = x; cur.y = y; }
+    else if (m) {
+      const p = Math.min(1, (t - m.t0) / m.ms), e = jerk(p), u = 1 - e;
+      cur.x = u * u * m.x0 + 2 * u * e * m.cx + e * e * m.x;
+      cur.y = u * u * m.y0 + 2 * u * e * m.cy + e * e * m.y;
+      if (p >= 1) { cur.move = null; m.done(); }
+    } else return;
+    paint();
+  });
+  const moveTo = (k, x, y, ms) => new Promise((res, rej) => {
+    if (cur.move) cur.move.done();
+    const dx = x - cur.x, dy = y - cur.y, d = Math.hypot(dx, dy);
+    if (reduce || d < .5) { cur.x = x; cur.y = y; cur.move = null; paint(); return k.tok.dead ? rej(STOP) : res(); }
+    // a hand moves in a slight arc, and longer trips take longer
+    cur.side = -cur.side;
+    const bow = Math.min(40, d * .14) * cur.side;
+    const dur = ms || Math.max(380, Math.min(1000, 260 + d * 1.6));
+    cur.move = { t0: clock.t, ms: dur, x0: cur.x, y0: cur.y, x, y, cx: (cur.x + x) / 2 - dy / d * bow, cy: (cur.y + y) / 2 + dx / d * bow,
+      done: () => k.tok.dead ? rej(STOP) : res() };
+  });
+  const place = (x, y) => { cur.x = x; cur.y = y; cur.move = null; cur.pen = null; cur.el = $('.cursor', stage); paint(); };
 
   // hand-drawn ink
   const smooth = pts => pts.reduce((d, p, i) => i === 0 ? `M${p[0].toFixed(1)} ${p[1].toFixed(1)}` : d + ` Q${pts[i - 1][0].toFixed(1)} ${pts[i - 1][1].toFixed(1)} ${((pts[i - 1][0] + p[0]) / 2).toFixed(1)} ${((pts[i - 1][1] + p[1]) / 2).toFixed(1)}`, '') + ` L${pts[pts.length - 1][0].toFixed(1)} ${pts[pts.length - 1][1].toFixed(1)}`;
@@ -438,14 +459,21 @@ cd plate
     const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend;
     const ang = Math.atan2(y2 - my, x2 - mx), h = 13;
     const a = [x2 - h * Math.cos(ang - .5), y2 - h * Math.sin(ang - .5)], b = [x2 - h * Math.cos(ang + .5), y2 - h * Math.sin(ang + .5)];
-    return { d: `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2} M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${x2} ${y2} L${b[0].toFixed(1)} ${b[1].toFixed(1)}`, at: [x1, y1] };
+    return { d: `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2} L${a[0].toFixed(1)} ${a[1].toFixed(1)} L${x2} ${y2} L${b[0].toFixed(1)} ${b[1].toFixed(1)}`, at: [x1, y1] };
   };
   async function draw(k, shape, n, ms = 700) {
     const svg = $('.ink', stage), p = document.createElementNS(SVG, 'path');
     p.setAttribute('d', shape.d); svg.appendChild(p);
     const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+    const st = p.getPointAtLength(0);
+    await moveTo(k, st.x, st.y);
+    ms = Math.max(ms, len * 1.5);
     keys.shift.classList.add('down'); status.textContent = 'Drawing · hold ⇧';
-    await tween(k.tok, ms, e => { p.style.strokeDashoffset = len * (1 - e); }, p => p);
+    let drawn = 0;
+    cur.pen = () => { const q = p.getPointAtLength(drawn); return [q.x, q.y]; };
+    try { await tween(k.tok, ms, e => { drawn = len * e; p.style.strokeDashoffset = len - drawn; }, e => e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2); }
+    finally { if (!reduce) { const q = p.getPointAtLength(drawn); cur.x = q.x; cur.y = q.y; } cur.pen = null; }
+    if (reduce) { const q = p.getPointAtLength(len); cur.x = q.x; cur.y = q.y; paint(); }
     keys.shift.classList.remove('down'); status.textContent = 'Recording';
     const g = document.createElementNS(SVG, 'g'); g.setAttribute('class', 'badge');
     g.innerHTML = `<circle cx="${shape.at[0] - 4}" cy="${shape.at[1] - 10}" r="9"/><text x="${shape.at[0] - 4}" y="${shape.at[1] - 10}">${n}</text>`;
@@ -482,7 +510,7 @@ cd plate
     async breakdown(k) {
       const hl = $('[data-t="hl"]', stage), card = $('[data-t="card"]', stage), lines = [...hl.children];
       await until(k, 300); await press(k, true);
-      go(moveTo(k, 300, 300, 700));
+      go(moveTo(k, 300, 300));
       await until(k, 600); await say(k, 'Breakdown.');
       // the page reloads and the headline comes in: rise, a small overshoot, then it settles
       await until(k, 900); k.anim = now(k);
@@ -494,14 +522,15 @@ cd plate
       await say(k, 'Watch the headline come in.');
       await until(k, 2500); await say(k, 'It rises, overshoots a hair, then settles.');
       const r1 = rel(hl);
-      await moveTo(k, r1.x - 10, r1.y - 6, 500);
-      await until(k, 3900); const m1 = loopPath(r1, 16); k.marks.push([now(k), 'circle', r1]); await draw(k, m1, 1, 900);
+      const m1 = loopPath(r1, 16);
+      await moveTo(k, m1.at[0], m1.at[1]);
+      await until(k, 3900); k.marks.push([now(k), 'circle', r1]); await draw(k, m1, 1, 900);
       await until(k, 5000); snap(k);
       go(tween(k.tok, 700, p => { card.style.opacity = p; card.style.transform = `translateY(${(14 * (1 - p)).toFixed(1)}px)`; }));
       await until(k, 5300); await say(k, 'And this card waits for it.');
       const r2 = rel(card);
       const a = arrowPath(r1.x + r1.w - 20, r1.y + r1.h + 22, r2.x - 10, r2.y + 30, -.18);
-      await moveTo(k, a.at[0], a.at[1], 400);
+      await moveTo(k, a.at[0], a.at[1]);
       await until(k, 6800); k.marks.push([now(k), 'arrow', { x: r2.x, y: r2.y, w: r2.w, h: r2.h }]); await draw(k, a, 2, 650);
       await until(k, 7900); snap(k);
       await until(k, 8800); snap(k); await press(k, false);
@@ -510,7 +539,7 @@ cd plate
       const grid = $('[data-t="grid"]', stage), type = $('[data-t="type"]', stage), letters = [...type.children], gl = [...grid.children];
       letters.forEach((l, i) => { l.style.transform = `translateX(${(i - 2) * 24}px)`; l.style.opacity = .25; });
       await until(k, 300); await press(k, true);
-      go(moveTo(k, 330, 340, 700));
+      go(moveTo(k, 330, 340));
       // the type drifts home slowly; the grid snaps early
       go(tween(k.tok, 4200, p => letters.forEach((l, i) => { l.style.transform = `translateX(${((i - 2) * 24 * (1 - p)).toFixed(1)}px)`; l.style.opacity = .25 + .75 * p; }), p => 1 - Math.pow(1 - p, 2)));
       await until(k, 700); await say(k, 'Four out of five.');
@@ -520,8 +549,9 @@ cd plate
       gl.forEach(g => { g.style.transform = 'translateX(8px)'; g.style.background = '#9a9aff'; });
       await until(k, 3000); await say(k, 'But the grid snaps here, before the type settles.');
       const r = rel(grid), box = { x: r.x + 200, y: r.y + 30, w: 150, h: r.h - 60 };
-      await moveTo(k, box.x - 8, box.y + 10, 500);
-      await until(k, 4300); k.marks.push([now(k), 'circle', box]); await draw(k, loopPath(box, 12), 1, 900);
+      const lp = loopPath(box, 12);
+      await moveTo(k, lp.at[0], lp.at[1]);
+      await until(k, 4300); k.marks.push([now(k), 'circle', box]); await draw(k, lp, 1, 900);
       await until(k, 5500); snap(k);
       await until(k, 6500); snap(k);
       await until(k, 7300); snap(k); await press(k, false);
@@ -529,20 +559,20 @@ cd plate
     async studio(k) {
       const btn = $('[data-t="btn"]', stage);
       await until(k, 300); await press(k, true);
-      go(moveTo(k, 200, 300, 700));
       await until(k, 700); await say(k, 'Studio.');
       const r = rel(btn);
-      await moveTo(k, r.x + r.w * .6, r.y + r.h * .55, 600); btn.classList.add('hover');
+      await moveTo(k, r.x + r.w * .6, r.y + r.h * .55); btn.classList.add('hover');
       await until(k, 1700); snap(k);
       await say(k, 'Move this button lower,');
-      await until(k, 2900); btn.classList.remove('hover'); await moveTo(k, r.x - 10, r.y - 8, 300);
-      k.marks.push([now(k), 'circle', r]); await draw(k, loopPath(r, 12), 1, 800);
+      await until(k, 2900); btn.classList.remove('hover');
+      const lp = loopPath(r, 12); await moveTo(k, lp.at[0], lp.at[1]);
+      k.marks.push([now(k), 'circle', r]); await draw(k, lp, 1, 800);
       await until(k, 4100); snap(k);
       const a = arrowPath(r.x + r.w + 26, r.y + r.h / 2, r.x + r.w + 26, r.y + r.h + 80, .3);
-      await moveTo(k, a.at[0], a.at[1], 300);
+      await moveTo(k, a.at[0], a.at[1]);
       await until(k, 4500); k.marks.push([now(k), 'arrow', { x: r.x, y: r.y + r.h + 40, w: r.w, h: 40 }]); await draw(k, a, 2, 550);
       await until(k, 5200); await say(k, 'and give the hover more weight.');
-      await moveTo(k, r.x + r.w * .5, r.y + r.h * .5, 400); btn.classList.add('hover');
+      await moveTo(k, r.x + r.w * .5, r.y + r.h * .5); btn.classList.add('hover');
       await until(k, 6400); snap(k);
       await until(k, 7200); snap(k); await press(k, false);
     },
@@ -627,7 +657,7 @@ cd plate
     cur_mode = mode; seed = 7;
     tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
     plName.textContent = `plate-${k.id}.plate`;
-    setup(mode); place(520, 330);
+    setup(mode); place(cur.x, cur.y);
     try {
       await TAKES[mode](k);
       await develop(k, mode);
