@@ -65,8 +65,8 @@ Right now I'm building Forma Nova, a creative studio for websites, UX/UI and bra
 - [TodoLock](https://jakedev.org/software/todolock/): A to-do list that locks the apps you choose until you hit your daily quota.
 - [JAM](https://jakedev.org/software/jam/): An open-source agent development environment for hackathon teams: one shared context brain, one safe merge path for people and agents, one focus-first interface.
 - [WuakLock](https://jakedev.org/software/wuaklock/): A local Windows companion for Deadlock: player and team stats, a movable overlay, and match history recorded on your own PC.
-- [Forma Nova](https://jakedev.org/building/#forma-nova): A creative studio for websites, UX/UI and brand automation, built on its own generative web design engine. Studio open · taking projects.
+- [Groundtrace](https://groundtrace.ai/): AI assistants now answer the questions your buyers used to search for. Groundtrace shows you what they say, who they name instead of you, and whether their reasons are true. First field study · Dec 3 2026.
+- [Forma Nova](https://www.formanova.cloud/): A creative studio for websites, UX/UI and brand automation, built on its own generative web design engine. Studio open · taking projects.
 - [Pholio](https://jakedev.org/building/#pholio): An expressive portfolio and link-in-bio for creators. Your links, your work and your world, on one page that feels like you. In progress · not public yet.
 - [Heatmap](https://jakedev.org/building/#heatmap): A habit tracker for iPhone. Every day you keep a small habit, your map gets warmer. iPhone app · coming soon.
-- [Groundtrace](https://jakedev.org/building/#groundtrace): Understand why AI recommends what it recommends. Research · private.
 - [Plate](https://jakedev.org/building/#plate): Plate records your screen, your voice and the marks you draw, then turns one capture into a breakdown, a rating or a studio edit. Free and open source · Mac.
